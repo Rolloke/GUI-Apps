@@ -1602,14 +1602,17 @@ void MainWindow::store_bookmarks()
     int count = ui->treeFindText->topLevelItemCount();
     for (int i = 0; i < count; ++i)
     {
-        auto top_item = ui->treeFindText->takeTopLevelItem(i);
-        auto group = top_item->text(FindColumn::FilePath);
-        settings.beginGroup(group);
-        settings.beginWriteArray(group);
-        index = 0;
-        do_with_item_and_children(top_item, iterate_items);
-        settings.endArray();
-        settings.endGroup();
+        auto top_item = ui->treeFindText->topLevelItem(i);
+        if (top_item)
+        {
+            auto group = top_item->text(FindColumn::FilePath);
+            settings.beginGroup(group);
+            settings.beginWriteArray(group);
+            index = 0;
+            do_with_item_and_children(top_item, iterate_items);
+            settings.endArray();
+            settings.endGroup();
+        }
     }
 }
 
