@@ -108,13 +108,13 @@ int execute(const QString& command, QString& aResultText, bool hide=true, std::f
 
 enum msg_box_buttons
 {
-    to_all = false,
-    to_one = true,
+    to_all = 0,
+    to_one = 1,
     to_all_or_one = 2
 };
 
-int callMessageBox(const QString& fMessageBoxText, const QString& fFileTypeName="", const QString& fFileName="", int aIsFile = true, bool aEditText=true, const QList<int>& sizes = {});
-int callMessageBox(const QString& fMessageBoxText, const QString& fFileTypeName, QString& fFileName, int aIsFile = true, bool aEditText=true, const QList<int>& sizes = {});
+int callMessageBox(const QString& fMessageBoxText, const QString& fFileTypeName="", const QString& fFileName="", msg_box_buttons aIsFile = to_one, bool aEditText=true, const QList<int>& sizes = {});
+int callMessageBox(const QString& fMessageBoxText, const QString& fFileTypeName, QString& fFileName, msg_box_buttons aIsFile = to_one, bool aEditText=true, const QList<int>& sizes = {});
 bool isMessageBoxNo(int msg);
 
 const char* getLineFeed();

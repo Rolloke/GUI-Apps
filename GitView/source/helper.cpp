@@ -298,7 +298,7 @@ void deleteTopLevelItemOfSelectedTreeWidgetItem(QTreeWidget& aTree, const tGTLIF
         auto top_level_item = getTopLevelItem(aTree, fSelected);
         if (top_level_item)
         {
-            if (callMessageBox(QObject::tr("Delete %1 entry;%1"), QObject::tr("Tree"), top_level_item->text(0), true) & QMessageBox::Yes)
+            if (callMessageBox(QObject::tr("Delete %1 entry;%1"), QObject::tr("Tree"), top_level_item->text(0), to_one) & QMessageBox::Yes)
             {
                 if (function)
                 {
@@ -322,7 +322,7 @@ void deleteSelectedTreeWidgetItem(QTreeWidget& aTree)
             fParent->removeChild(fSelected);
             delete fSelected;
         }
-        else if (callMessageBox(QObject::tr("Delete %1 entry;%1"), QObject::tr("Tree"), fSelected->text(0), true) & QMessageBox::Yes)
+        else if (callMessageBox(QObject::tr("Delete %1 entry;%1"), QObject::tr("Tree"), fSelected->text(0), to_one) & QMessageBox::Yes)
         {
             aTree.removeItemWidget(fSelected, 0);
             delete fSelected;
@@ -661,40 +661,125 @@ int execute(const QString& command, QString& aResultText, bool hide, std::functi
     return fResult;
 }
 
-int callMessageBox(const QString& fMessageBoxText, const QString& fFileTypeName, const QString& fFileName, int aIsFile, bool aEditText, const QList<int> &sizes)
+/**
+ * @brief Displays a message box requesting user confirmation or input.
+ *
+ * Displays a configurable message box based on the supplied message text. Depending on the parameters and the contents of @p aMessageBoxText,
+ * the function either:
+ * - Displays a standard QMessageBox with configurable buttons.
+ * - Displays a QInputDialog allowing the user to enter or select a file name.
+ * - Returns immediately with QMessageBox::Yes if no custom command message
+ *   box is required.
+ *
+ * The message text can contain multiple semicolon-separated sections:
+ * - The first section defines the message box title/text and supports formatting with @p aFileTypeName.
+ * - The second section (if present) defines the informative text and supports formatting with @p aFileName and @p aFileTypeName.
+ * - Subsequent sections can define predefined file name choices.
+ *
+ * If text editing is enabled, the user can enter or select a file name.
+ * The selected or entered value is stored in @p aFileName.
+ *
+ * @param aMessageBoxText
+ *        Message box configuration string. Sections are separated by semicolons. The first section defines the main message, the
+ *        optional second section defines the informative text, and subsequent sections can provide predefined file name choices.
+ *        If the value equals ActionList::sNoCustomCommandMessageBox, no message box is displayed.
+ *
+ * @param aFileTypeName
+ *        File type description used to format the main message and, where applicable, the informative text.
+ *
+ * @param aFileName
+ *        Input/output parameter containing the current file name. It is used as the initial value for text input and as a
+ *        formatting argument for the informative text. If the user enters or selects a new value, this parameter is updated.
+ *        It can also be initialized from the third message text section.
+ *
+ * @param aIsFile
+ *        Specifies which standard buttons are displayed in the confirmation message box:
+ *        - to_one: Yes and No buttons.
+ *        - to_all: YesToAll and NoToAll buttons.
+ *        - to_all_or_one: YesToAll, Yes and No buttons.
+ *
+ *        The corresponding Yes or YesToAll button is configured
+ *        as the default button.
+ *
+ * @param aEditText
+ *        Determines whether the file name can be edited in the input dialog. If true, a text input dialog allows the user to enter
+ *        a file name. If predefined choices are available, an editable or non-editable selection dialog is displayed according to
+ *        this parameter.
+ *
+ * @param sizes
+ *        Optional dialog layout sizing information. If the list contains exactly two elements, the first element is used
+ *        as the width of an additional horizontal spacer in the standard message box layout. Otherwise, this parameter
+ *        has no effect.
+ *
+ * @return QMessageBox::StandardButton
+ *         Returns the result of the user's interaction:
+ *         - QMessageBox::Yes: The user confirmed the operation or no custom command message box was required.
+ *         - QMessageBox::YesToAll: The user selected the YesToAll button.
+ *         - QMessageBox::No: The user declined the operation or cancelled the input dialog.
+ *         - QMessageBox::Apply | QMessageBox::Yes: The user successfully entered or selected a non-empty file name.
+ *
+ * @note The message box is positioned on the same screen as the application using ensure_dialog_on_same_screen().
+ *
+ * @note When an input dialog is displayed, an empty input or cancellation results in QMessageBox::No.
+ */
+int callMessageBox(const QString& fMessageBoxText, const QString& fFileTypeName, const QString& fFileName, msg_box_buttons aIsFile, bool aEditText, const QList<int> &sizes)
 {
     QString file_name(fFileName);
     return callMessageBox(fMessageBoxText, fFileTypeName, file_name, aIsFile, aEditText, sizes);
 }
 
-int callMessageBox(const QString& aMessageBoxText, const QString& aFileTypeName, QString& aFileName, int aIsFile, bool aEditText, const QList<int> &sizes)
+
+int callMessageBox(const QString& aMessageBoxText, const QString& aFileTypeName, QString& aFileName, msg_box_buttons aIsFile, bool aEditText, const QList<int> &sizes)
 {
     if (aMessageBoxText != ActionList::sNoCustomCommandMessageBox)
     {
+        enum e { text1, text2, text3, text1_size=text2, text2_size=text3, text3_size};
         QStringList fTextList = aMessageBoxText.split(";");
-        std::string fText1   = fTextList[0].toStdString().c_str();
+        const char* fText1    = fTextList[text1].toStdString().c_str();
         QString message_text;
         QString informative_text;
         switch (fTextList.size())
         {
-        case 1:
-            message_text = QObject::tr(fText1.c_str()).arg(aFileTypeName);
+        case text1_size:
+            message_text = QObject::tr(fText1).arg(aFileTypeName);
             informative_text = aFileName;
             break;
-        case 2: case 3:
-            message_text = QObject::tr(fText1.c_str()).arg(aFileTypeName);
+        default:
+            message_text = QObject::tr(fText1).arg(aFileTypeName);
             informative_text = QObject::tr(fTextList[1].toStdString().c_str()).arg(aFileName, aFileTypeName);
             break;
         }
 
-        if (aEditText && fTextList.size() == 3)
+        if ((aEditText && fTextList.size() == text3_size) || fTextList.size() > text3_size)
         {
             bool ok;
-            QString text = QInputDialog::getText(0, message_text, informative_text, QLineEdit::Normal, aFileName, &ok);
-            if (ok && !text.isEmpty())
+            if (fTextList[text3].size())
             {
-                aFileName = text;
-                return QMessageBox::Apply|QMessageBox::Yes;
+                aFileName = fTextList[text3];
+            }
+            if (fTextList.size() > text3_size) /// combo box selection and input
+            {
+                QStringList items;
+                for (int i=text3; i<fTextList.size(); ++i)
+                {
+                    items.append(fTextList[i]);
+                }
+
+                QString text = QInputDialog::getItem(nullptr, message_text, informative_text, items, 0, aEditText, &ok);
+                if (ok && !text.isEmpty())
+                {
+                    aFileName = text;
+                    return QMessageBox::Apply|QMessageBox::Yes;
+                }
+            }
+            else /// text input
+            {
+                QString text = QInputDialog::getText(nullptr, message_text, informative_text, QLineEdit::Normal, aFileName, &ok);
+                if (ok && !text.isEmpty())
+                {
+                    aFileName = text;
+                    return QMessageBox::Apply|QMessageBox::Yes;
+                }
             }
             return QMessageBox::No;
         }
