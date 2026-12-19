@@ -193,7 +193,7 @@ void MainWindow::check_reload(code_browser *browser, bool dont_ask_for_loading)
     if (browser->is_modified())
     {
         browser->update_modified();
-        if (dont_ask_for_loading || callMessageBox(tr("Reload file%1?;File %1%2 has changed"), "", browser->get_file_path()) & QMessageBox::Yes)
+        if (dont_ask_for_loading || callMessageBox(this, tr("Reload file%1?;File %1%2 has changed"), "", browser->get_file_path()) & QMessageBox::Yes)
         {
             open_file(browser->get_file_path(), browser->current_line(), true);
         }

@@ -59,6 +59,9 @@ using namespace std::placeholders;
 
 /// BUG: close window outside common tabs before closing app otherwise the app crashes at startup, when resizing windows
 /// TODO: it ist probably fixed, test it more
+/// TODO: implement copy / paste of files and folders, use existing functions (as in drag and drop)
+/// TODO: implement create folder
+/// TODO: implement create file
 
 using namespace std;
 using namespace git;

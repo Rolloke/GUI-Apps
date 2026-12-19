@@ -159,6 +159,7 @@ private:
 
     void     clear_typed_display();
     bool     insert_binary_structs(QJsonObject &structs_obj);
+    bool     insert_binary_table_of_structs(QJsonObject &structs_obj);
     bool     update_binary_struct_dependencies();
     bool     insert_display_value(const QJsonValue&, std::vector<DisplayValue>* dv=0);
     void     update_typed_display_rows();

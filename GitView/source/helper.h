@@ -113,8 +113,8 @@ enum msg_box_buttons
     to_all_or_one = 2
 };
 
-int callMessageBox(const QString& fMessageBoxText, const QString& fFileTypeName="", const QString& fFileName="", msg_box_buttons aIsFile = to_one, bool aEditText=true, const QList<int>& sizes = {});
-int callMessageBox(const QString& fMessageBoxText, const QString& fFileTypeName, QString& fFileName, msg_box_buttons aIsFile = to_one, bool aEditText=true, const QList<int>& sizes = {});
+int callMessageBox(QWidget* parent, const QString& fMessageBoxText, const QString& fFileTypeName="", const QString& fFileName="", msg_box_buttons aIsFile = to_one, bool aEditText=true, const QList<int>& sizes = {});
+int callMessageBox(QWidget* parent, const QString& fMessageBoxText, const QString& fFileTypeName, QString& fFileName, msg_box_buttons aIsFile = to_one, bool aEditText=true, const QList<int>& sizes = {});
 bool isMessageBoxNo(int msg);
 
 const char* getLineFeed();

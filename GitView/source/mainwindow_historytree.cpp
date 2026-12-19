@@ -30,7 +30,7 @@ void MainWindow::call_git_history_diff_command()
     if (message_file_name.isEmpty()) message_file_name = selected_file_name;
     if (history_description.size())  message_file_name += " to commit (" + history_description + ")";
 
-    int result = callMessageBox(variant_list[ActionList::Data::MsgBoxText].toString(), tr("history"), message_file_name );
+    int result = callMessageBox(this, variant_list[ActionList::Data::MsgBoxText].toString(), tr("history"), message_file_name );
     if (result & (QMessageBox::Yes|QMessageBox::YesToAll))
     {
         QString path;

@@ -8,6 +8,7 @@
 #include <QTextStream>
 
 /// TODO: [ ] JSON Strukturen mit ID (integer, string) wählbar
+///
 
 binary_values_view::binary_values_view(QWidget *parent) :
     QDialog(parent)

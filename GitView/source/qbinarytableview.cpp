@@ -421,8 +421,13 @@ void qbinarytableview::open_binary_format_file(const QString &filename, int &jso
                         file_parsing_ok = themodel.update_binary_struct_dependencies();
                     }
                 }
-                /// TODO: implement tables for assignement of structs to an ID
-                /// ID -> struct name
+
+                auto table_of_structs = obj.take("tables_of_structs");
+                if (table_of_structs.isObject())
+                {
+                    auto table_of_structs_object = table_of_structs.toObject();
+                    file_parsing_ok = themodel.insert_binary_table_of_structs(table_of_structs_object);
+                }
 
                 QJsonValue content = obj.take("content");
                 /// parse content
@@ -1111,6 +1116,18 @@ bool BinaryTableModel::update_binary_struct_dependencies()
                 return false;
             }
         }
+    }
+    return true;
+}
+
+bool BinaryTableModel::insert_binary_table_of_structs(QJsonObject& structs_obj)
+{
+    /// TODO: implement tables for assignement of structs to an ID
+    /// ID -> struct name
+    const auto keys = structs_obj.keys();
+    for (const auto& key : std::as_const(keys))
+    {
+        (void)(key);
     }
     return true;
 }

@@ -1280,7 +1280,7 @@ void MainWindow::perform_custom_command()
                 git_command += cmd_option;
             }
 
-            int result = callMessageBox(message_box_text, "", repository, to_all);
+            int result = callMessageBox(this, message_box_text, "", repository, to_all);
             if (result & (QMessageBox::Yes|QMessageBox::YesToAll))
             {
                 check_set_current_path(git_command);
@@ -1325,7 +1325,7 @@ void MainWindow::perform_custom_command()
                 git_command = tr(git_command.toStdString().c_str()).arg(option, "%1");
             }
             QString name = mContextMenuSourceTreeItem->text(QSourceTreeWidget::Column::FileName);
-            int fResult = callMessageBox(message_box_text, type.type_name(), name, type.is(Type::File) ? to_one : to_all);
+            int fResult = callMessageBox(this, message_box_text, type.type_name(), name, type.is(Type::File) ? to_one : to_all);
             if (fResult & (QMessageBox::Yes|QMessageBox::YesToAll))
             {
                 if (fResult & QMessageBox::Apply)
@@ -1489,7 +1489,7 @@ void MainWindow::deleteFileOrFolder()
     {
         const QString fItemPath     = ui->treeSource->getItemFilePath(mContextMenuSourceTreeItem);
         const Type fType(mContextMenuSourceTreeItem->data(QSourceTreeWidget::Column::State, QSourceTreeWidget::Role::Filter).toUInt());
-        if (callMessageBox(tr("Delete %1"), fType.type_name(), fItemPath) & QMessageBox::Yes)
+        if (callMessageBox(this, tr("Delete %1"), fType.type_name(), fItemPath) & QMessageBox::Yes)
         {
             bool result = false;
             if (fType.is(Type::Folder))

@@ -298,7 +298,7 @@ void deleteTopLevelItemOfSelectedTreeWidgetItem(QTreeWidget& aTree, const tGTLIF
         auto top_level_item = getTopLevelItem(aTree, fSelected);
         if (top_level_item)
         {
-            if (callMessageBox(QObject::tr("Delete %1 entry;%1"), QObject::tr("Tree"), top_level_item->text(0), to_one) & QMessageBox::Yes)
+            if (callMessageBox(dynamic_cast<QWidget*>(aTree.parent()), QObject::tr("Delete %1 entry;%1"), QObject::tr("Tree"), top_level_item->text(0), to_one) & QMessageBox::Yes)
             {
                 if (function)
                 {
@@ -322,7 +322,7 @@ void deleteSelectedTreeWidgetItem(QTreeWidget& aTree)
             fParent->removeChild(fSelected);
             delete fSelected;
         }
-        else if (callMessageBox(QObject::tr("Delete %1 entry;%1"), QObject::tr("Tree"), fSelected->text(0), to_one) & QMessageBox::Yes)
+        else if (callMessageBox(dynamic_cast<QWidget*>(aTree.parent()), QObject::tr("Delete %1 entry;%1"), QObject::tr("Tree"), fSelected->text(0), to_one) & QMessageBox::Yes)
         {
             aTree.removeItemWidget(fSelected, 0);
             delete fSelected;
@@ -722,31 +722,31 @@ int execute(const QString& command, QString& aResultText, bool hide, std::functi
  *
  * @note When an input dialog is displayed, an empty input or cancellation results in QMessageBox::No.
  */
-int callMessageBox(const QString& fMessageBoxText, const QString& fFileTypeName, const QString& fFileName, msg_box_buttons aIsFile, bool aEditText, const QList<int> &sizes)
+int callMessageBox(QWidget* parent, const QString& fMessageBoxText, const QString& fFileTypeName, const QString& fFileName, msg_box_buttons aIsFile, bool aEditText, const QList<int> &sizes)
 {
     QString file_name(fFileName);
-    return callMessageBox(fMessageBoxText, fFileTypeName, file_name, aIsFile, aEditText, sizes);
+    return callMessageBox(parent, fMessageBoxText, fFileTypeName, file_name, aIsFile, aEditText, sizes);
 }
 
 
-int callMessageBox(const QString& aMessageBoxText, const QString& aFileTypeName, QString& aFileName, msg_box_buttons aIsFile, bool aEditText, const QList<int> &sizes)
+int callMessageBox(QWidget* parent, const QString& aMessageBoxText, const QString& aFileTypeName, QString& aFileName, msg_box_buttons aIsFile, bool aEditText, const QList<int> &sizes)
 {
     if (aMessageBoxText != ActionList::sNoCustomCommandMessageBox)
     {
         enum e { text1, text2, text3, text1_size=text2, text2_size=text3, text3_size};
         QStringList fTextList = aMessageBoxText.split(";");
-        const char* fText1    = fTextList[text1].toStdString().c_str();
+        const QString& text_1        = fTextList[text1];
         QString message_text;
         QString informative_text;
         switch (fTextList.size())
         {
         case text1_size:
-            message_text = QObject::tr(fText1).arg(aFileTypeName);
+            message_text = QObject::tr(text_1.toStdString().c_str()).arg(aFileTypeName);
             informative_text = aFileName;
             break;
         default:
-            message_text = QObject::tr(fText1).arg(aFileTypeName);
-            informative_text = QObject::tr(fTextList[1].toStdString().c_str()).arg(aFileName, aFileTypeName);
+            message_text = QObject::tr(text_1.toStdString().c_str()).arg(aFileTypeName);
+            informative_text = QObject::tr(fTextList[text2].toStdString().c_str()).arg(aFileName, aFileTypeName);
             break;
         }
 
@@ -765,7 +765,7 @@ int callMessageBox(const QString& aMessageBoxText, const QString& aFileTypeName,
                     items.append(fTextList[i]);
                 }
 
-                QString text = QInputDialog::getItem(nullptr, message_text, informative_text, items, 0, aEditText, &ok);
+                QString text = QInputDialog::getItem(parent, message_text, informative_text, items, 0, aEditText, &ok);
                 if (ok && !text.isEmpty())
                 {
                     aFileName = text;
@@ -774,7 +774,7 @@ int callMessageBox(const QString& aMessageBoxText, const QString& aFileTypeName,
             }
             else /// text input
             {
-                QString text = QInputDialog::getText(nullptr, message_text, informative_text, QLineEdit::Normal, aFileName, &ok);
+                QString text = QInputDialog::getText(parent, message_text, informative_text, QLineEdit::Normal, aFileName, &ok);
                 if (ok && !text.isEmpty())
                 {
                     aFileName = text;

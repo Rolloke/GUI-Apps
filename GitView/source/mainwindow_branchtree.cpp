@@ -23,7 +23,7 @@ void MainWindow::call_git_branch_command()
         top_item_path = ui->treeSource->getItemTopDirPath(mContextMenuSourceTreeItem);
     }
 
-    int result = callMessageBox(message_box_text, "branch", branch_item, to_one, true, {400, 150});
+    int result = callMessageBox(this, message_box_text, "branch", branch_item, to_one, true, {400, 150});
     QString result_str;
     if (result & (QMessageBox::Yes|QMessageBox::YesToAll))
     {
