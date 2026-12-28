@@ -17,9 +17,9 @@
             ["string", "String", "strings"]
         ]
     },
-    "table_of_structs": {
+    "tables_of_structs": {
         "table_1": {
-            [ "value", "uint32", "from_name" ],
+            [ "value", "uint32" ],
             "content" : [
                 { "1" : "StringList" },
                 { "2" : "String" }

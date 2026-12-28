@@ -1037,8 +1037,7 @@ QPoint check_screen_position(QPoint pos, bool add_offset, QWidget* map_to_global
 /**
  * @brief Displays a modal dialog with a single-line text input and configurable buttons.
  *
- * This function creates and executes a modal dialog containing a descriptive
- * label, a single-line text input initialized with @p initial_text, and an
+ * This function creates and executes a modal dialog containing a descriptive label, a single-line text input initialized with @p initial_text, and an
  * arbitrary number of buttons specified by @p button_texts.
  *
  * The first two buttons receive the standard dialog semantics:
@@ -1047,23 +1046,18 @@ QPoint check_screen_position(QPoint pos, bool add_offset, QWidget* map_to_global
  * - Button at index `QDialog::Rejected` (typically `0`) acts as a **Reject**
  *   button and closes the dialog with the result `QDialog::Rejected`.
  *
- * All additional buttons are assigned a custom result code equal to their
- * index in @p button_texts.
+ * All additional buttons are assigned a custom result code equal to their index in @p button_texts.
  *
- * If the dialog is accepted or closed using a custom button, the current
- * contents of the input field are returned via @p edit_text. If the dialog
+ * If the dialog is accepted or closed using a custom button, the current contents of the input field are returned via @p edit_text. If the dialog
  * is rejected, @p edit_text remains unchanged.
  *
  * @param title         Window title of the dialog.
  * @param label_text    Text displayed above the input field.
  * @param initial_text  Initial contents of the input field.
- * @param button_texts  Captions of the dialog buttons. The button at index
- *                      `QDialog::Rejected` is treated as the Reject button,
- *                      the button at index `QDialog::Accepted` as the Accept
- *                      button, and all remaining buttons return their index
+ * @param button_texts  Captions of the dialog buttons. The button at index `QDialog::Rejected` is treated as the Reject button,
+ *                      the button at index `QDialog::Accepted` as the Accept button, and all remaining buttons return their index
  *                      as a custom dialog result.
- * @param[out] edit_text Receives the entered text if the dialog is accepted
- *                       or closed using a custom button.
+ * @param[out] edit_text Receives the entered text if the dialog is accepted or closed using a custom button.
  *
  * @return The dialog result code:
  *         - `QDialog::Rejected` if the Reject button was pressed.
@@ -1072,10 +1066,8 @@ QPoint check_screen_position(QPoint pos, bool add_offset, QWidget* map_to_global
  *
  * @note The function blocks until the dialog is closed.
  *
- * @warning The mapping of button roles relies on the numeric values of
- *          `QDialog::Accepted` and `QDialog::Rejected` (currently 1 and 0,
- *          respectively). This coupling should be kept in mind if the
- *          implementation is modified.
+ * @warning The mapping of button roles relies on the numeric values of `QDialog::Accepted` and `QDialog::Rejected` (currently 1 and 0,
+ *          respectively). This coupling should be kept in mind if the implementation is modified.
  */
 int getInputText(const QString& title, const QString& label_text, const QString& initial_text, const QStringList& button_texts, QString& edit_text)
 {
@@ -1152,9 +1144,8 @@ int getInputText(const QString& title, const QString& label_text, const QString&
 /**
  * @brief Displays a modal dialog containing a list of check boxes and configurable buttons.
  *
- * This function creates and executes a modal dialog consisting of a descriptive
- * label, a check box for each entry in @p checkbox_texts, and a configurable
- * set of buttons specified by @p button_texts.
+ * This function creates and executes a modal dialog consisting of a descriptive label, a check box for each entry in @p checkbox_texts,
+ * and a configurable set of buttons specified by @p button_texts.
  *
  * The first two buttons receive the standard dialog semantics:
  * - Button at index `QDialog::Rejected` (typically `0`) acts as the **Reject**
@@ -1162,26 +1153,19 @@ int getInputText(const QString& title, const QString& label_text, const QString&
  * - Button at index `QDialog::Accepted` (typically `1`) acts as the **Accept**
  *   button and closes the dialog with the result `QDialog::Accepted`.
  *
- * All additional buttons are treated as custom buttons and close the dialog
- * with a result code equal to their index in @p button_texts.
+ * All additional buttons are treated as custom buttons and close the dialog with a result code equal to their index in @p button_texts.
  *
- * If the dialog is not rejected, the check state of every check box is
- * appended to @p checkstate in the same order as the corresponding entries in
- * @p checkbox_texts. If the dialog is rejected, @p checkstate is left
- * unchanged.
+ * If the dialog is not rejected, the check state of every check box is appended to @p checkstate in the same order as the corresponding
+ * entries in @p checkbox_texts. If the dialog is rejected, @p checkstate is left unchanged.
  *
  * @param title           Window title of the dialog.
  * @param label_text      Text displayed above the list of check boxes.
  * @param checkbox_texts  Labels of the check boxes to display.
- * @param button_texts    Captions of the dialog buttons. The button at index
- *                        `QDialog::Rejected` is treated as the Reject button,
- *                        the button at index `QDialog::Accepted` as the Accept
- *                        button, and all remaining buttons return their index
+ * @param button_texts    Captions of the dialog buttons. The button at index `QDialog::Rejected` is treated as the Reject button,
+ *                        the button at index `QDialog::Accepted` as the Accept button, and all remaining buttons return their index
  *                        as a custom dialog result.
- * @param[out] checkstate Receives the check state of each check box if the
- *                        dialog is accepted or closed using a custom button.
- *                        The states are appended to the existing contents of
- *                        the list.
+ * @param[out] checkstate Receives the check state of each check box if the dialog is accepted or closed using a custom button.
+ *                        The states are appended to the existing contents of the list.
  *
  * @return The dialog result code:
  *         - `QDialog::Rejected` if the Reject button was pressed.
@@ -1191,13 +1175,10 @@ int getInputText(const QString& title, const QString& label_text, const QString&
  * @note The function blocks until the dialog is closed.
  *
  * @note The contents of @p checkstate are appended to rather than replaced.
- *       Callers should clear the list before calling this function if they
- *       require only the current dialog state.
+ *       Callers should clear the list before calling this function if they require only the current dialog state.
  *
- * @warning The mapping of button roles relies on the numeric values of
- *          `QDialog::Rejected` and `QDialog::Accepted` (currently 0 and 1,
- *          respectively). This dependency should be considered if the
- *          implementation is modified.
+ * @warning The mapping of button roles relies on the numeric values of `QDialog::Rejected` and `QDialog::Accepted` (currently 0 and 1,
+ *          respectively). This dependency should be considered if the implementation is modified.
  */
 int callCheckboxDialog(const QString &title, const QString &label_text, const QStringList &checkbox_texts, const QStringList &button_texts, QList<Qt::CheckState>& checkstate)
 {
@@ -1208,11 +1189,16 @@ int callCheckboxDialog(const QString &title, const QString &label_text, const QS
     layout->setSpacing(0);
     layout->addWidget(label);
 
+    int i=0;
     for (const auto& name : checkbox_texts)
     {
         QCheckBox* cb = new QCheckBox(name , &dialog);
         cb->setMaximumHeight(label->height() - 2);
         layout->addWidget(cb);
+        if (i < checkstate.size())
+        {
+            cb->setCheckState(checkstate[i++]);
+        }
     }
 
     auto *buttons = new QDialogButtonBox;
@@ -1254,13 +1240,21 @@ int callCheckboxDialog(const QString &title, const QString &label_text, const QS
     int result = dialog.exec();
     if (result != QDialog::Rejected)
     {
+        int icheck = 0;
         for (int ichild = 0; ichild < layout->count(); ++ichild)
         {
             QWidget *widget = layout->itemAt(ichild)->widget();
             if (!widget) continue;
             QCheckBox *cb = qobject_cast<QCheckBox *>(widget);
             if (!cb) continue;
-            checkstate.push_back(cb->checkState());
+            if (icheck < checkstate.size())
+            {
+                checkstate[icheck++] = cb->checkState();
+            }
+            else
+            {
+                checkstate.push_back(cb->checkState());
+            }
         }
     }
     return result;

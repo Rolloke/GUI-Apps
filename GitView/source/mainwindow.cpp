@@ -59,7 +59,6 @@ using namespace std::placeholders;
 
 /// BUG: close window outside common tabs before closing app otherwise the app crashes at startup, when resizing windows
 /// TODO: it ist probably fixed, test it more
-/// TODO: implement copy / paste of files and folders, use existing functions (as in drag and drop)
 /// TODO: implement create folder
 /// TODO: implement create file
 
@@ -407,6 +406,9 @@ MainWindow::MainWindow(const QString& aConfigName, QWidget *parent)
             PaletteColorSelector::set_dark_palette_colors(fDarkPaletteColors);
         }
         LOAD_PTR(fSettings, mSystemTrayMessage, setVisible, isVisible, toBool);
+        auto fHighlightSearchExpression = code_browser::get_highlight_search_expression();
+        LOAD_STR(fSettings, fHighlightSearchExpression, toBool);
+        code_browser::set_highlight_search_expression(fHighlightSearchExpression);
 
         setToolButtonStyle(static_cast<Qt::ToolButtonStyle>(ui->comboToolBarStyle->currentIndex()));
         comboAppStyleTextChanged(ui->comboAppStyle->currentText());
@@ -691,6 +693,8 @@ void MainWindow::store_settings()
         auto fTextTabStopCharacters = ui->textBrowser->getTabstopCharacters();
         STORE_STR(fSettings, fTextTabStopCharacters);
         STORE_PTR(fSettings, mSystemTrayMessage, isVisible);
+        bool fHighlightSearchExpression = code_browser::get_highlight_search_expression();
+        STORE_STR(fSettings, fHighlightSearchExpression);
 
     }
     fSettings.endGroup();
@@ -1447,6 +1451,7 @@ void MainWindow::init_miscelaneous_items(bool load)
     static const QString repository_tree_date                           = tr("Show repository view date");
     static const QString repository_tree_size                           = tr("Show repository view size");
     static const QString system_tray_messages                           = tr("Show messages in Systemtray");
+    static const QString highlight_search_expression                    = tr("Highlight Search expresssion");
     static const QString close_all_files_of_repository                  = tr("Close all files of repository");
     static const QString experimental                                   = tr("Use experimental functions");
     static const QString log_severity                                   = tr("Select logging severity");
@@ -1493,6 +1498,7 @@ void MainWindow::init_miscelaneous_items(bool load)
         mMiscelaneousItems[branch_open_has_children_has_sibling]         = QVariant(mBranchOpenHasChildrenHasSibling);
         mMiscelaneousItems[tr("Miscelaneous parameter")] = QVariant();
         mMiscelaneousItems[system_tray_messages]                         = QVariant(mSystemTrayMessage->isVisible());
+        mMiscelaneousItems[highlight_search_expression]                  = QVariant(code_browser::get_highlight_search_expression());
         mMiscelaneousItems[append_to_batch]                              = QVariant(mAppendToBatch);
         mMiscelaneousItems[output_2_second_view]                         = QVariant(mOutput2secondTextView);
         mMiscelaneousItems[experimental]                                 = QVariant(mExperimental);
@@ -1541,6 +1547,7 @@ void MainWindow::init_miscelaneous_items(bool load)
         ui->treeSource->setColumnHidden(QSourceTreeWidget::Column::Size,
                                                  !mMiscelaneousItems[repository_tree_size].toBool());
         mSystemTrayMessage->setVisible(mMiscelaneousItems[system_tray_messages].toBool());
+        code_browser::set_highlight_search_expression(mMiscelaneousItems[highlight_search_expression].toBool());
         mCloseAllFilesOfRepository              = mMiscelaneousItems[close_all_files_of_repository].toBool();
         mExperimental                           = mMiscelaneousItems[experimental].toBool();
         mFastFileSearch                         = mMiscelaneousItems[fast_file_search].toBool();
@@ -1965,10 +1972,17 @@ void MainWindow::keyPressEvent(QKeyEvent *aKey)
     {
     case Qt::Key_Delete:
     {
-        auto* ftw = focusedTreeWidget(false);
+        auto* ftw = focusedTreeWidget(true);
         if (ftw)
         {
-            deleteSelectedTreeWidgetItem(*ftw);
+            if (ui->treeSource == ftw)
+            {
+                deleteFileOrFolder();
+            }
+            else
+            {
+                deleteSelectedTreeWidgetItem(*ftw);
+            }
         }
     } break;
     case Qt::Key_Escape:
@@ -1984,7 +1998,6 @@ void MainWindow::keyPressEvent(QKeyEvent *aKey)
         }
     }  break;
     }
-
 }
 
 void MainWindow::copyTreeItemTextToClipboard()
@@ -2667,10 +2680,16 @@ void MainWindow::initContextMenuActions()
     connect(mActions.createAction(Cmd::CopyFileName, tr("Copy file name"), tr("Copy file name to clipboard")), SIGNAL(triggered()), this, SLOT(copyFileName()));
     mActions.setFlags(Cmd::CopyFileName, ActionList::Flags::FunctionCmd, Flag::set);
     mActions.setFlags(Cmd::CopyFileName, Type::IgnoreTypeStatus, Flag::set, ActionList::Data::StatusFlagEnable);
+    mActions.getAction(Cmd::CopyFileName)->setShortcut(QKeySequence(Qt::ControlModifier | Qt::ShiftModifier | Qt::Key_C));
     connect(mActions.createAction(Cmd::CopyFilePath, tr("Copy file and path"), tr("Copy file or folder and path to clipboard")), SIGNAL(triggered()), this, SLOT(copyFilePath()));
     mActions.setFlags(Cmd::CopyFilePath, ActionList::Flags::FunctionCmd, Flag::set);
     mActions.setFlags(Cmd::CopyFilePath, Type::IgnoreTypeStatus, Flag::set, ActionList::Data::StatusFlagEnable);
-    mActions.getAction(Cmd::CopyFilePath)->setShortcut(QKeySequence(Qt::ControlModifier | Qt::ShiftModifier | Qt::Key_C));
+    mActions.getAction(Cmd::CopyFilePath)->setShortcut(QKeySequence(Qt::ControlModifier | Qt::Key_C));
+    connect(mActions.createAction(Cmd::PasteFile, tr("Paste file"), tr("Paste file or folder from clipboard")), SIGNAL(triggered()), this, SLOT(pasteFile()));
+    mActions.setFlags(Cmd::PasteFile, ActionList::Flags::FunctionCmd, Flag::set);
+    mActions.setFlags(Cmd::PasteFile, Type::IgnoreTypeStatus, Flag::set, ActionList::Data::StatusFlagEnable);
+    mActions.getAction(Cmd::PasteFile)->setShortcut(QKeySequence(Qt::ControlModifier | Qt::Key_V));
+
 
     connect(mActions.createAction(Cmd::ZoomIn, tr("Zoom in"), tr("Zoom in (make larger)")), SIGNAL(triggered()), ui->graphicsView, SLOT(zoomIn()));
     mActions.setFlags(Cmd::ZoomIn, ActionList::Flags::FunctionCmd, Flag::set);

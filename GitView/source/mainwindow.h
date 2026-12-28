@@ -362,6 +362,7 @@ private Q_SLOTS:
     void killBackgroundThread();
     void copyFileName();
     void copyFilePath();
+    void pasteFile();
     void createBookmark(QString book_mark_root_name = tr("Bookmarks"), ParseMessagePattern *pmp = nullptr);
     void showInformation();
     void compare_items(QString& item1, QString& item2);

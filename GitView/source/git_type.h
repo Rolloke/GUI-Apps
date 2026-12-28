@@ -142,9 +142,9 @@ struct Cmd
         ClearView,
         ReloadAll,
         CopyTreeText,
-
+        PasteFile,
         /// hint: add non git commands before
-        LastNonGitCommand = InvokeOutputParserDialog,
+        LastNonGitCommand = PasteFile,
         FirstGitCommand = GetStatusAll,
         LastGitCommand  = AutoCommand-1,
         LastAutoCommand = NonGitCommands-1,

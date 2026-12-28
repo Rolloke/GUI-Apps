@@ -66,6 +66,8 @@ public:
 #if QT_CONFIG(regularexpression)
     bool find(const QRegularExpression &exp, QTextDocument::FindFlags options = QTextDocument::FindFlags());
 #endif
+    static bool get_highlight_search_expression();
+    static void set_highlight_search_expression(bool set);
 
 protected:
     void resizeEvent(QResizeEvent *event) override;
@@ -143,6 +145,7 @@ private:
     QPointer<Highlighter>         mHighlighter;
     code_browser*                 m_clone;
     QMetaObject::Connection       m_sync_connection;
+    static bool                   m_highlight_search_expression;
 #if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
 public:
     void set_encoding(const std::optional<QStringConverter::Encoding>& encoding);

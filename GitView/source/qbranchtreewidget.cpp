@@ -70,8 +70,8 @@ void QBranchTreeWidget::insertBranchListText(const QString &result, const QStrin
 {
     // Test line for branch:
     // auto result_lines = {"* [new branch]      dependabot/github_actions/github/codeql-action-4.37.3 -> origin/dependabot/github_actions/github/codeql-action-4.37.3"};
-    const char* extract_branch = "\\* \\[.*(B|b)ranch\\].(.*) ->";
-    const char* extract_tag    = "\\* \\[.*(T|t)ag\\].(.*) ->";
+    const char* extract_branch = "\\* \\[(new branch|neuer Branch|neuer Zweig)\\].(.*) ->";
+    const char* extract_tag    = "\\* \\[(new tag|neuer Tag)\\].(.*) ->";
     const char* prefix[]       = { "B ", "T "};
     const int   captured_index = 2; // index of back reference containing branch or tag name
     const auto  result_lines   = result.split("\n");

@@ -22,6 +22,8 @@
 #include <QTextCodec>
 #endif
 
+/// TODO: show also ignored
+
 using namespace std;
 using namespace git;
 
@@ -1058,7 +1060,6 @@ void MainWindow::initMergeTools(bool read_new_items)
     }
 }
 
-
 void MainWindow::call_git_move_rename(QTreeWidgetItem* dropped_target, bool *was_dropped)
 {
     getSelectedTreeItem();
@@ -1403,6 +1404,7 @@ void MainWindow::perform_post_cmd_action(Cmd::ePostAction post_cmd, const git::T
     }
 }
 
+/// TODO: implement more than one command with options
 QString MainWindow::get_git_command_option(const Type& type, uint command_flags, const QVariantList& variant_list)
 {
     QString option;
@@ -1481,7 +1483,6 @@ int MainWindow::call_git_command(QString git_command, const QString& argument1, 
     appendTextToBrowser(result_str);
     return result;
 }
-
 
 void MainWindow::deleteFileOrFolder()
 {
@@ -1610,6 +1611,84 @@ void MainWindow::copy_file(copy command)
                 mime_data->setData(mFileCopyMimeType, copied_files);
                 // Set the mimedata
                 clipboard->setMimeData(mime_data);
+            }
+        }
+    }
+}
+
+void MainWindow::pasteFile()
+{
+    if (mContextMenuSourceTreeItem)
+    {
+        const QString fTopItemPath  = ui->treeSource->getItemTopDirPath(mContextMenuSourceTreeItem);
+        const QString fItemPath     = ui->treeSource->getItemFilePath(mContextMenuSourceTreeItem);
+        QFileInfo fileInfo;
+        if (fItemPath.contains(fTopItemPath))
+        {
+            fileInfo.setFile(fItemPath);
+        }
+        else
+        {
+            fileInfo.setFile(fTopItemPath + QDir::separator() + fItemPath);
+        }
+
+        QClipboard *clipboard = QApplication::clipboard();
+        const QMimeData* mime_data = clipboard->mimeData();
+        if (mime_data)
+        {
+            if (fileInfo.isDir())
+            {
+                QStringList file_names;
+                QStringList files;
+                QList<Qt::CheckState> checked;
+                const auto urls = mime_data->urls();
+                for (const auto& url : urls)
+                {
+                    QFileInfo source(url.toLocalFile());
+                    if (source.isDir()) continue;
+
+                    files.append(url.toLocalFile());
+                    file_names.append(url.fileName());
+
+                    QFileInfo copied_file(fileInfo.absoluteFilePath() + "/" + url.fileName());
+                    if (copied_file.exists())
+                    {
+                        checked.append(Qt::Unchecked);
+
+                        files.append(url.toLocalFile());
+                        file_names.append(tr("copy of %1").arg(url.fileName()));
+                        checked.append(Qt::Checked);
+                    }
+                    else
+                    {
+                        checked.append(Qt::Checked);
+                    }
+                }
+
+                if (file_names.size())
+                {
+                    int result = callCheckboxDialog(tr("Copy files to folder: \"%1\"").arg(fileInfo.baseName()),
+                                                    tr("Check or uncheck the file names to be copied into destination folder:<br>%1<br>").arg(fileInfo.absoluteFilePath()),
+                                                    file_names, { tr("Cancel"), tr("Ok") }, checked);
+                    if (result == QDialog::Accepted)
+                    {
+                        bool update = false;
+                        for (int i=0; i<checked.size() && i<files.size() && i<file_names.size(); ++i)
+                        {
+                            if (checked[i] == Qt::Checked)
+                            {
+                                if (QFile::copy(files[i], fileInfo.absoluteFilePath() + "/" + file_names[i]))
+                                {
+                                    update = true;
+                                }
+                            }
+                        }
+                        if (update)
+                        {
+                            perform_post_cmd_action(Cmd::UpdateRepositorySubFolder);
+                        }
+                    }
+                }
             }
         }
     }

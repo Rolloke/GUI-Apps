@@ -17,6 +17,7 @@
 #include <QWebEngineView>
 #endif
 
+bool code_browser::m_highlight_search_expression = true;
 
 code_browser::code_browser(QWidget *parent): QTextBrowser(parent)
   , m_line_number_area(new LineNumberArea(this))
@@ -207,15 +208,28 @@ code_browser* code_browser::get_clone()
 bool code_browser::find(const QString &exp, QTextDocument::FindFlags options)
 {
     bool result = QTextBrowser::find(exp, options);
-    if (result)
+    if (m_highlight_search_expression)
     {
-        mHighlighter->setSearchExpression(exp);
-    }
-    else
-    {
-        mHighlighter->setSearchExpression("");
+        if (result)
+        {
+            mHighlighter->setSearchExpression(exp);
+        }
+        else
+        {
+            mHighlighter->setSearchExpression("");
+        }
     }
     return result;
+}
+
+bool code_browser::get_highlight_search_expression()
+{
+    return m_highlight_search_expression;
+}
+
+void code_browser::set_highlight_search_expression(bool set)
+{
+    m_highlight_search_expression = set;
 }
 
 #if QT_CONFIG(regularexpression)
